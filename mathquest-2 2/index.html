@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MathQuest</title>
+<meta name="description" content="A space-themed math adventure for grades 1 to 8.">
+<meta name="theme-color" content="#0a0a1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1ff" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MathQuest">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="nebula" aria-hidden="true"></div>
+
+<header class="topbar">
+  <h1 id="appTitle" class="sr-only">MathQuest</h1>
+  <div class="topbar-inner">
+    <div class="avatar-chip" id="avatarTop" aria-hidden="true"></div>
+    <div class="bar-block">
+      <p class="rank-line"><span id="rankName">Cadet</span> · <span data-t="level">Level</span> <span id="levelNum">1</span></p>
+      <div class="levelbar" id="levelBar" role="progressbar" aria-label="XP towards the next level"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="levelFill"></div></div>
+    </div>
+    <p class="xp-chip" title="XP">⭐ <span id="xpTotal">0</span></p>
+    <p class="coin-chip" title="Coins">🪙 <span id="coinsTop">0</span></p>
+    <p class="streak" id="streak" aria-label="Daily streak">🔥 0</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ MAP ============ -->
+  <section id="screen-map" class="screen" aria-labelledby="mapTitle">
+    <h1 id="mapTitle" tabindex="-1" data-t="tagline">Choose your grade, explorer.</h1>
+    <div class="galaxy" id="planets" role="group" aria-label="Choose a grade"></div>
+    <p class="grade-line" id="mapGradeLine"><span data-t="grade">Grade</span> 1</p>
+    <button id="startBtn" class="btn primary big" type="button"><span aria-hidden="true">🚀</span> Start mission <span class="arrow" aria-hidden="true">→</span></button>
+    <ul class="facts">
+      <li><span aria-hidden="true">🎯</span> <span data-t="questionsCount">10 questions</span></li>
+      <li><span aria-hidden="true">⭐</span> <span data-t="earnXp">Earn XP</span></li>
+      <li><span aria-hidden="true">💡</span> <span data-t="hintWhenNeeded">A hint when you need it</span></li>
+    </ul>
+    <p class="flash" id="mapFlash" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ MISSION ============ -->
+  <section id="screen-mission" class="screen" hidden aria-label="Mission">
+    <div class="mission-top">
+      <button id="quitBtn" class="icon-btn" type="button" data-t="leave" aria-label="Leave mission">✕</button>
+      <p id="qCount">Question 1 of 10</p>
+      <p class="combo" id="comboWrap" hidden>⚡ <span id="combo">0</span></p>
+    </div>
+    <div class="track" id="track" role="progressbar" aria-label="Mission progress"
+         aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+      <div class="track-fill"></div><span class="rocket" aria-hidden="true">🚀</span>
+    </div>
+    <div class="dots" id="qDots" aria-hidden="true"></div>
+    <p class="boss-badge" id="bossBadge" hidden></p>
+
+    <form id="answerForm" novalidate autocomplete="off">
+      <label id="question" for="answer" class="question"></label>
+      <div class="answer-row">
+        <button type="button" id="signBtn" class="sign-btn" hidden aria-label="Switch between plus and minus">±</button>
+        <input id="answer" type="text" inputmode="numeric" autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="8"
+               aria-describedby="feedback">
+      </div>
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      <button type="submit" id="checkBtn" class="btn primary">Check</button>
+      <button type="button" id="hintBtn" class="btn ghost">💡 Hint</button>
+
+      <div class="hint" id="hint" hidden>
+        <p class="hint-title" data-t="hint">Hint</p>
+        <ol class="steps" id="hintList"></ol>
+      </div>
+      <div class="explain" id="explain" hidden>
+        <p class="hint-title" data-t="howItWorks">How it works</p>
+        <ol class="steps" id="explainList"></ol>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" class="screen" hidden aria-labelledby="resTitle">
+    <div class="res-card">
+      <div class="stars-row" id="resStars" aria-label="Stars"></div>
+      <h1 id="resTitle" tabindex="-1">Mission complete!</h1>
+      <p class="sub" id="resCheer"></p>
+      <div class="score-grid">
+        <div><span class="sg-label" data-t="score">Score</span><strong id="resScore">0/10</strong></div>
+        <div><span class="sg-label" data-t="time">Time</span><strong id="resTime">0:00</strong></div>
+        <div><span class="sg-label" data-t="streakLabel">Streak</span><strong id="resStreak">0</strong></div>
+      </div>
+      <ul class="stats">
+        <li><span data-t="xpEarned">XP earned</span><strong id="resXp" class="gold">+0</strong></li>
+        <li><span data-t="coinsEarned">Coins</span><strong id="resCoins" class="gold">+0</strong></li>
+        <li><span data-t="bestCombo">Best combo</span><strong id="resCombo">0</strong></li>
+      </ul>
+      <p id="levelUp" class="levelup" hidden></p>
+      <div id="resAch" class="ach-list" hidden></div>
+      <div class="res-actions">
+        <button id="againBtn" class="btn primary" type="button">Fly again</button>
+        <button id="nextBtn" class="btn primary" type="button" hidden></button>
+        <button id="backBtn" class="btn ghost" type="button">Back to map</button>
+      </div>
+      <p id="nextHint" class="next-hint" hidden></p>
+    </div>
+    <div id="reviewWrap" class="review-wrap">
+      <h2>Flight log</h2>
+      <div id="review"></div>
+    </div>
+  </section>
+
+  <!-- ============ DAILY ============ -->
+  <section id="screen-daily" class="screen" hidden aria-labelledby="dailyTitle">
+    <h1 id="dailyTitle" tabindex="-1" data-t="dailyTitle">Daily challenge</h1>
+    <p class="sub" id="dailyStatus"></p>
+    <div class="daily-card">
+      <div class="daily-avatar" id="dailyAvatar" aria-hidden="true"></div>
+      <p class="daily-stars" id="dailyStarsShown">☆☆☆</p>
+      <ul class="stats">
+        <li><span data-t="dailyStreak">Day streak</span><strong id="dailyStreak">0</strong></li>
+      </ul>
+      <button id="dailyPlay" class="btn primary big" type="button">Play today’s challenge</button>
+      <p class="muted" id="dailyNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section id="screen-shop" class="screen" hidden aria-labelledby="shopTitle">
+    <h1 id="shopTitle" tabindex="-1" data-t="shopTitle">Astronaut shop</h1>
+    <p class="sub" data-t="shopSub">Spend your coins on new suits.</p>
+    <p class="coin-balance"><span data-t="yourCoins">Your coins</span>: <strong>🪙 <span id="coinBalance">0</span></strong></p>
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+
+  <!-- ============ PROFILE ============ -->
+  <section id="screen-profile" class="screen" hidden aria-labelledby="pfTitle">
+    <h1 id="pfTitle" tabindex="-1" data-t="profileTitle">Your journey</h1>
+    <div class="profile-card">
+      <div class="pf-avatar" id="pfAvatar" aria-hidden="true"></div>
+      <p class="pf-rank"><span id="pfRank">Cadet</span> · <span data-t="level">Level</span> <strong id="pfLevel">1</strong></p>
+      <div class="levelbar big" id="pfBarWrap" role="progressbar" aria-label="XP towards the next level"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pfBar"></div></div>
+      <ul class="stats">
+        <li><span data-t="xpEarned">XP earned</span><strong id="pfXp">0</strong></li>
+        <li><span data-t="coins">Coins</span><strong id="pfCoins">0</strong></li>
+        <li><span data-t="dailyStreak">Day streak</span><strong id="pfStreak">0</strong></li>
+      </ul>
+    </div>
+
+    <h2 class="sec"><span data-t="achievements">Achievements</span> <span class="muted" id="achCount"></span></h2>
+    <div class="ach-grid" id="achGrid"></div>
+
+    <h2 class="sec" data-t="settings">Settings</h2>
+    <div class="settings-card">
+      <div class="setting-row">
+        <span data-t="language">Language</span>
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" data-lang="ro" aria-pressed="false">Română</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span data-t="sound">Sound effects</span>
+        <button type="button" id="soundSwitch" class="switch" role="switch" aria-checked="true">
+          <span class="sw-knob" aria-hidden="true"></span><span class="sw-label">On</span>
+        </button>
+      </div>
+      <div class="setting-row">
+        <span data-t="music">Background music</span>
+        <button type="button" id="musicSwitch" class="switch" role="switch" aria-checked="false">
+          <span class="sw-knob" aria-hidden="true"></span><span class="sw-label">Off</span>
+        </button>
+      </div>
+      <div class="setting-row">
+        <span data-t="resetProgress">Reset all progress</span>
+        <button type="button" id="resetBtn" class="btn small danger">Reset</button>
+      </div>
+    </div>
+    <p class="footnote" data-t="privacyLine">Just you and the stars. No ads. No accounts.</p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <button type="button" data-screen="map"><span aria-hidden="true">🪐</span><span data-t="map">Map</span></button>
+  <button type="button" data-screen="daily"><span aria-hidden="true">📅</span><span data-t="daily">Daily</span></button>
+  <button type="button" data-screen="shop"><span aria-hidden="true">🧑‍🚀</span><span data-t="shop">Shop</span></button>
+  <button type="button" data-screen="profile"><span aria-hidden="true">🏅</span><span data-t="profile">Profile</span></button>
+</nav>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalText">
+  <div class="modal-card">
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel" class="btn ghost">Cancel</button>
+      <button type="button" id="modalOk" class="btn primary">OK</button>
+    </div>
+  </div>
+</div>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script src="i18n.js" defer></script>
+<script src="store.js" defer></script>
+<script src="progress.js" defer></script>
+<script src="content.js" defer></script>
+<script src="skins.js" defer></script>
+<script src="audio.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
