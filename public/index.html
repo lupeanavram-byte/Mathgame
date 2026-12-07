@@ -46,6 +46,9 @@
     <div class="galaxy" id="planets" role="group" aria-label="Choose a grade"></div>
     <p class="grade-line" id="mapGradeLine"><span data-t="grade">Grade</span> 1</p>
     <button id="startBtn" class="btn primary big" type="button"><span aria-hidden="true">🚀</span> Start mission <span class="arrow" aria-hidden="true">→</span></button>
+    <button id="schoolOpen" class="btn ghost" lang="ro" type="button">Manuale școlare · Clasele I–VIII</button>
+    <button id="testBtn" class="btn test" type="button" hidden></button>
+    <p class="test-line" id="testLine"></p>
     <ul class="facts">
       <li><span aria-hidden="true">🎯</span> <span data-t="questionsCount">10 questions</span></li>
       <li><span aria-hidden="true">⭐</span> <span data-t="earnXp">Earn XP</span></li>
@@ -122,6 +125,33 @@
     </div>
   </section>
 
+  <!-- ============ LEAGUE ============ -->
+  <section id="screen-league" class="screen" hidden aria-labelledby="lbTitle">
+    <h1 id="lbTitle" tabindex="-1" data-t="leagueTitle">Crew league</h1>
+    <p class="sub" data-t="leagueSub">Everyone plays on this device. Nothing leaves it.</p>
+    <div class="league-head">
+      <span class="league-badge" id="leagueName">Bronze</span>
+      <span class="muted" id="leagueDays"></span>
+    </div>
+    <p class="who-line" id="whoLine"></p>
+    <div class="leaderboard" id="leagueTable"></div>
+    <div class="add-player">
+      <input id="playerName" type="text" maxlength="14" autocomplete="off"
+             aria-label="Player name" data-t-ph="playerName" placeholder="Add a player">
+      <button type="button" id="addPlayerBtn" class="btn small primary" data-t="add">Add</button>
+    </div>
+    <p class="muted" id="leagueEmpty" data-t="leagueEmpty">Add the players in your house, then take turns.</p>
+    <div class="solo-card" id="soloCard">
+      <h2 class="sec" data-t="yourRecord">Your record</h2>
+      <ul class="stats">
+        <li><span data-t="thisWeek">This week</span><strong id="soloXp">0</strong></li>
+        <li><span data-t="bestMission">Best mission</span><strong id="soloBest">0</strong></li>
+        <li><span data-t="missionsPlayed">Missions played</span><strong id="soloMissions">0</strong></li>
+      </ul>
+    </div>
+    <p class="footnote" data-t="leaguePrivacy">Scores stay on this phone. No accounts, no strangers.</p>
+  </section>
+
   <!-- ============ DAILY ============ -->
   <section id="screen-daily" class="screen" hidden aria-labelledby="dailyTitle">
     <h1 id="dailyTitle" tabindex="-1" data-t="dailyTitle">Daily challenge</h1>
@@ -195,6 +225,7 @@
 
 <nav class="tabbar" aria-label="Main">
   <button type="button" data-screen="map"><span aria-hidden="true">🪐</span><span data-t="map">Map</span></button>
+  <button type="button" data-screen="league"><span aria-hidden="true">🏆</span><span data-t="league">League</span></button>
   <button type="button" data-screen="daily"><span aria-hidden="true">📅</span><span data-t="daily">Daily</span></button>
   <button type="button" data-screen="shop"><span aria-hidden="true">🧑‍🚀</span><span data-t="shop">Shop</span></button>
   <button type="button" data-screen="profile"><span aria-hidden="true">🏅</span><span data-t="profile">Profile</span></button>
@@ -210,14 +241,23 @@
   </div>
 </div>
 
+<dialog id="school" lang="ro" aria-labelledby="schoolTitle">
+  <header class="school-head"><h2 id="schoolTitle">Manuale școlare</h2><button class="btn small ghost" id="schoolClose" type="button" aria-label="Închide manualele">✕</button></header>
+  <div class="school-select"><label>Clasa<select id="schoolGrade"></select></label><label>Materia<select id="schoolSubject"></select></label></div>
+  <p id="schoolCount"></p>
+  <div id="schoolBody"></div>
+</dialog>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
 <script src="i18n.js" defer></script>
 <script src="store.js" defer></script>
 <script src="progress.js" defer></script>
+<script src="leagues.js" defer></script>
 <script src="content.js" defer></script>
 <script src="skins.js" defer></script>
 <script src="audio.js" defer></script>
+<script src="curriculum.js" defer></script>
+<script src="school.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
