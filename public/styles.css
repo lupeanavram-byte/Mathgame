@@ -343,3 +343,18 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-user-select: no
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
     transition-duration: .001ms !important; }
 }
+
+#school { width: min(94vw, 42rem); max-height: 85vh; overflow-y: auto; padding: 1.25rem;
+  background: var(--card-solid); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); }
+#school::backdrop { background: rgb(5 6 22 / .75); }
+.school-head, .school-select { display: flex; align-items: center; gap: .75rem; }
+.school-head { justify-content: space-between; position: static; background: none; padding: 0; }
+.school-head h2 { margin: 0; }
+.school-select { margin-top: 1rem; flex-wrap: wrap; }
+.school-select label { display: grid; gap: .2rem; flex: 1 1 9rem; }
+.school-select select { width: 100%; padding: .6rem; font: inherit; color: var(--text);
+  background: var(--bg1); border: 1px solid var(--line); border-radius: .5rem; }
+#schoolBody .btn { margin: .45rem 0; width: 100%; text-align: left; }
+#schoolBody .correct { border-color: var(--good); opacity: 1; }
+
+#schoolBody a { color: var(--cyan); }

@@ -142,6 +142,20 @@
     $('#startBtn').disabled = !MQ.progress.isUnlocked(g);
     $('#startBtn').innerHTML = '<span aria-hidden="true">🚀</span> ' + T('startMission') +
       ' <span class="arrow" aria-hidden="true">→</span>';
+
+    /* the mastery test for the planet in front of you */
+    const cleared = MQ.progress.passedTest(g);
+    const testBtn = $('#testBtn');
+    testBtn.hidden = !MQ.progress.isUnlocked(g);
+    testBtn.className = 'btn ' + (cleared ? 'ghost' : 'test');
+    testBtn.innerHTML = cleared
+      ? '✅ ' + T('planetCleared') + ' · ' + T('retakeTest')
+      : '🧪 ' + T('testTitle') + ' <span class="arrow" aria-hidden="true">→</span>';
+    const t = MQ.store.data.tests && MQ.store.data.tests[String(g)];
+    $('#testLine').textContent = cleared
+      ? T('testPassedLine')
+      : (t && t.attempts ? T('testBestLine', { a: t.best, b: MQ.progress.TEST_QUESTIONS })
+                         : T('testSub'));
   }
 
   let flashTimer = null;
@@ -153,17 +167,20 @@
     flashTimer = setTimeout(function () { n.classList.remove('on'); }, 2600);
   }
 
-  /* ================= mission ================= */
-  function startMission(opts) {
+  /* ================= mission ================= */  function startMission(opts) {
     opts = opts || {};
     const grade = opts.grade === undefined ? data.grade : opts.grade;
     const daily = !!opts.daily;
-    const total = daily ? MQ.progress.DAILY_QUESTIONS : MQ.progress.QUESTIONS;
+    const testing = !!opts.test;
+    const total = testing ? MQ.progress.TEST_QUESTIONS
+                : daily ? MQ.progress.DAILY_QUESTIONS
+                : MQ.progress.QUESTIONS;
     const seed = daily ? MQ.progress.dailySeed() : undefined;
 
     mission = {
       grade: grade,
       daily: daily,
+      test: testing,
       total: total,
       index: -1,
       correct: 0,
@@ -181,7 +198,9 @@
       startXp: data.xp,
       startTime: Date.now(),
       state: 'answering',
-      difficulty: daily ? 1 : MQ.progress.difficultyFor(grade),
+      difficulty: testing ? MQ.progress.testDifficulty(grade)
+                : daily ? 1
+                : MQ.progress.difficultyFor(grade),
       seed: seed
     };
     if (!daily) {
@@ -198,7 +217,7 @@
     const m = mission;
     m.index++;
     if (m.index >= m.total) { finishMission(); return; }
-    const boss = (m.index === m.total - 1 && !m.daily);
+    const boss = (m.index === m.total - 1 && !m.daily && !m.test);
     let q;
     let guard = 0;
     do {
@@ -502,6 +521,57 @@
     }
   }
 
+  /* ================= league screen ================= */
+  function renderLeague() {
+    MQ.leagues.rollover();
+    const rows = MQ.leagues.table();
+    const wrap = $('#leagueTable');
+    wrap.innerHTML = '';
+
+    rows.forEach(function (r) {
+      const row = el('div', 'lb-row' + (r.id === data.activePlayer ? ' me' : '') + (r.rank <= 3 ? ' podium' : ''));
+      const medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank;
+      row.innerHTML =
+        '<span class="lb-rank">' + medal + '</span>' +
+        '<span class="lb-name">' + escapeHtml(r.name) +
+          (r.id === data.activePlayer ? ' <em class="you-tag">' + T('playingNow') + '</em>' : '') + '</span>' +
+        '<span class="lb-xp">' + r.weeklyXp + ' <small>XP</small></span>';
+      if (r.id !== 'solo') {
+        const del = el('button', 'lb-del');
+        del.type = 'button';
+        del.setAttribute('aria-label', T('removePlayer') + ' ' + r.name);
+        del.textContent = '✕';
+        del.onclick = function () {
+          MQ.leagues.removePlayer(r.id);
+          renderLeague();
+        };
+        row.appendChild(del);
+      }
+      row.onclick = function (e) {
+        if (e.target.classList.contains('lb-del')) return;
+        if (r.id !== 'solo' && MQ.leagues.select(r.id)) {
+          MQ.audio.play('tap');
+          renderLeague();
+          renderTop();
+        }
+      };
+      wrap.appendChild(row);
+    });
+
+    $('#leagueDays').textContent = T('daysLeft', { n: MQ.leagues.daysLeft() });
+    $('#leagueName').textContent = T('leagueName.' + MQ.leagues.leagueName(1).toLowerCase());
+    $('#leagueEmpty').hidden = data.crew.length > 0;
+    $('#soloCard').hidden = false;
+    const s = data.solo || { weeklyXp: 0, best: 0, missions: 0 };
+    $('#soloXp').textContent = s.weeklyXp;
+    $('#soloBest').textContent = s.best;
+    $('#soloMissions').textContent = s.missions || 0;
+    const active = MQ.leagues.active();
+    $('#whoLine').textContent = active
+      ? T('playingAs', { n: active.name })
+      : T('playingSolo');
+  }
+
   /* ================= daily ================= */
   function renderDaily() {
     const done = MQ.progress.dailyDone(data);
@@ -619,6 +689,7 @@
 
   /* ================= wiring ================= */
   function wire() {
+    MQ.wireSchool(renderTop);
     $('#startBtn').addEventListener('click', function () { startMission({ grade: data.grade }); });
     $('#answerForm').addEventListener('submit', onSubmit);
     $('#hintBtn').addEventListener('click', showHint);

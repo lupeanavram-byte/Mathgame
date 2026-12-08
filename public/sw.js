@@ -1,6 +1,6 @@
-const CACHE = 'mathquest-v3';
+const CACHE = 'mathquest-v5-school';
 const SHELL = ['./', 'index.html', 'styles.css', 'i18n.js', 'store.js', 'progress.js',
-               'content.js', 'skins.js', 'audio.js', 'app.js', 'manifest.webmanifest',
+               'content.js', 'leagues.js', 'curriculum.js', 'school.js', 'skins.js', 'audio.js', 'app.js', 'manifest.webmanifest',
                'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

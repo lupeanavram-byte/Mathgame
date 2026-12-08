@@ -100,12 +100,56 @@
 
     dailySeed() { return seedFromDate('mq-daily-' + dayKey()); },
 
+    /* ---------- planet mastery test ----------
+       A short test at the end of a planet's road. Pass it to light the planet
+       up as cleared; the test gets harder every time it is retaken. */
+    TEST_QUESTIONS: 5,
+    TEST_PASS: 4,
+
+    testAttempts(grade) {
+      const t = MQ.store.data.tests && MQ.store.data.tests[String(grade)];
+      return t ? t.attempts : 0;
+    },
+
+    /* Difficulty of the mastery test: rises with every failed attempt. */
+    testDifficulty(grade) {
+      const tries = this.testAttempts(grade);
+      return Math.min(2, 1 + Math.floor(tries / 2));
+    },
+
+    passedTest(grade) {
+      const t = MQ.store.data.tests && MQ.store.data.tests[String(grade)];
+      return !!(t && t.passed);
+    },
+
+    recordTest(grade, correct, total) {
+      const data = MQ.store.data;
+      if (!data.tests) data.tests = {};
+      const key = String(grade);
+      if (!data.tests[key]) data.tests[key] = { attempts: 0, best: 0, passed: false };
+      data.tests[key].attempts++;
+      data.tests[key].best = Math.max(data.tests[key].best, correct);
+      const passed = correct >= this.TEST_PASS;
+      if (passed) data.tests[key].passed = true;
+      MQ.store.save();
+      return { passed: passed, correct: correct, total: total };
+    },
+
     /* ---------- grade unlocking ----------
-       Grade 1 is open. Grade N opens when grade N−1 has at least one star. */
+       Grade 1 is open. Grade N opens when grade N−1 has been passed at least
+       once — stars still grade the mission, the test opens the next planet. */
     isUnlocked(grade) {
       if (grade <= 1) return true;
-      const prev = MQ.store.data.starsByGrade[String(grade - 1)];
-      return (prev || 0) >= 1;
+      const prev = grade - 1;
+      if (this.passedTest(prev)) return true;
+      const stars = MQ.store.data.starsByGrade[String(prev)];
+      /* a two-star mission also counts, so a stuck child is never walled in */
+      return (stars || 0) >= 2;
+    },
+
+    planetState(grade) {
+      if (!this.isUnlocked(grade)) return 'locked';
+      return this.passedTest(grade) ? 'cleared' : 'open';
     },
 
     /* ---------- achievements ---------- */

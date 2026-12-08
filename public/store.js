@@ -12,6 +12,7 @@
   function defaults() {
     return {
       version: 2,
+      schoolCompleted: {},
       xp: 0,
       coins: 0,
       level: 1,
@@ -32,7 +33,11 @@
       dailyStars: 0,
       dailyDays: 0,              // how many daily challenges ever played
       missionsFinished: 0,
-      bestCombo: 0
+      bestCombo: 0,
+      crew: [],                  // players added by hand, for the league
+      activePlayer: null,        // whose turn it is in the league
+      solo: null,                // { weeklyXp, prevWeeklyXp, best, bestGrade, weekStart, missions }
+      weeklyXp: 0
     };
   }
 
@@ -59,6 +64,7 @@
       if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
       if (!Array.isArray(this.data.unlockedGrades) || !this.data.unlockedGrades.length) this.data.unlockedGrades = [1];
       if (!Array.isArray(this.data.clearedGrades)) this.data.clearedGrades = [];
+      if (!Array.isArray(this.data.crew)) this.data.crew = [];
       this.data.level = MQ.progress.levelOf(this.data.xp);
       return this.data;
     },

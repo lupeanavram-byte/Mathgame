@@ -409,7 +409,169 @@
     return { key: 'root' + a * a, text: TN('q.root', { a: a * a }), answer: a, hint: hint, explain: hint };
   }
 
-  const GENERATORS = { 1: grade1, 2: grade2, 3: grade3, 4: grade4, 5: grade5, 6: grade6, 7: grade7, 8: grade8 };
+  /* ================= EXTRA POOLS =================
+     Every planet gets more question kinds, so a grade has something new to
+     offer on the fourth or fifth visit. Each one keeps the grade's own range
+     and always ships its own walkthrough. */
+
+  /* Grade 1 extras: missing numbers, doubles, three numbers, near-doubles. */
+  function g1Missing(d, r) {
+    const cap = d === 0 ? 10 : 20;
+    const a = r.rand(1, cap - 1), total = r.rand(a + 1, cap);
+    const b = total - a;
+    const hint = [
+      'Something is missing from this sum. The whole answer is ' + total + '.',
+      'You already have ' + a + '. Count up from ' + a + ' until you reach ' + total + '.',
+      'You counted ' + b + ' steps, so the missing number is ' + b + '.'
+    ];
+    return { key: 'g1miss' + a + '+' + total, text: a + ' + ? = ' + total, answer: b, hint: hint, explain: hint };
+  }
+  function g1Double(d, r) {
+    const a = r.rand(2, d === 0 ? 5 : 10);
+    const hint = [
+      'Doubling means adding the number to itself.',
+      'So this is ' + a + ' + ' + a + '.',
+      'That makes ' + (a * 2) + '.'
+    ];
+    return { key: 'g1dbl' + a, text: a + ' + ' + a + ' = ?', answer: a * 2, hint: hint, explain: hint };
+  }
+  function g1Three(d, r) {
+    const a = r.rand(1, 8), b = r.rand(1, d === 0 ? 5 : 8), c = r.rand(1, Math.max(1, 20 - a - b));
+    const sum = a + b + c;
+    if (sum > 20) return g1Three(d, r);
+    const hint = [
+      'Add the first two numbers: ' + a + ' + ' + b + ' = ' + (a + b) + '.',
+      'Now add the last one: ' + (a + b) + ' + ' + c + '.',
+      'The answer is ' + sum + '.'
+    ];
+    return { key: 'g1three' + a + '-' + b + '-' + c, text: a + ' + ' + b + ' + ' + c + ' = ?', answer: sum, hint: hint, explain: hint };
+  }
+
+  /* Grade 2 extras: missing number, round tens, hundreds-style partition. */
+  function g2Missing(d, r) {
+    const top = d === 0 ? 50 : 99;
+    const a = r.rand(10, top - 10);
+    const b = r.rand(1, top - a);
+    const total = a + b;
+    const hint = [
+      'The answer is ' + total + '. You already have ' + a + '.',
+      'Count up from ' + a + ' to ' + total + '.',
+      'That is a jump of ' + b + ', so the missing number is ' + b + '.'
+    ];
+    return { key: 'g2miss' + a + '+' + total, text: a + ' + ? = ' + total, answer: b, hint: hint, explain: hint };
+  }
+  function g2Tens(d, r) {
+    const a = r.rand(1, 9) * 10, b = r.rand(1, 9) * 10;
+    const sum = a + b;
+    const hint = [
+      'Both numbers are round tens, so work in tens.',
+      a + ' is ' + (a / 10) + ' tens and ' + b + ' is ' + (b / 10) + ' tens.',
+      (a / 10) + ' + ' + (b / 10) + ' = ' + (a / 10 + b / 10) + ' tens, which is ' + sum + '.'
+    ];
+    return { key: 'g2tens' + a + '+' + b, text: a + ' + ' + b + ' = ?', answer: sum, hint: hint, explain: hint };
+  }
+
+  /* Grade 3 extras: missing factor, table-reverse. */
+  function g3Missing(d, r) {
+    const a = r.rand(2, d === 0 ? 5 : 10), answer = r.rand(2, 10);
+    const hint = [
+      'The whole answer is ' + (a * answer) + ', and you know one part is ' + a + '.',
+      'Ask yourself: ' + a + ' times what makes ' + (a * answer) + '?',
+      'It is ' + answer + '.'
+    ];
+    return { key: 'g3miss' + a + 'x' + (a * answer), text: a + ' × ? = ' + (a * answer), answer: answer, hint: hint, explain: hint };
+  }
+
+  /* Grade 4 extras: two-step sum and difference. */
+  function g4TwoStep(d, r) {
+    const a = r.rand(11, 49), b = r.rand(2, 9), c = r.rand(1, 20);
+    const answer = a * b - c;
+    if (answer <= 0) return g4TwoStep(d, r);
+    const hint = [
+      'This is two steps. Do the multiplication first.',
+      a + ' × ' + b + ' = ' + (a * b) + '.',
+      'Now take away ' + c + ': ' + (a * b) + ' − ' + c + ' = ' + answer + '.'
+    ];
+    return { key: 'g4two' + a + 'x' + b + '-' + c, text: a + ' × ' + b + ' − ' + c + ' = ?', answer: answer, hint: hint, explain: hint };
+  }
+
+  /* Grade 5 extras: tenths to whole, simple decimal division. */
+  function g5Times10(d, r) {
+    const a = r.rand(11, 99) / 10;
+    const b = r.pick([10, 100]);
+    const answer = Math.round(a * b * 10) / 10;
+    const hint = [
+      'Multiplying by ' + b + ' moves the digits to the left.',
+      'With ' + fmt(a) + ' there is one digit after the point.',
+      'Move it ' + (b === 10 ? 'one' : 'two') + ' place' + (b === 10 ? '' : 's') + ' left → ' + fmt(answer) + '.'
+    ];
+    return { key: 'g5x' + a + 'x' + b, text: fmt(a) + ' × ' + b + ' = ?', answer: answer, hint: hint, explain: hint };
+  }
+
+  /* Grade 6 extras: percent of a percent-friendly total, discount word problem. */
+  function g6Discount(d, r) {
+    const p = r.pick([10, 20, 25, 50]);
+    const base = r.pick([40, 60, 80, 100, 120, 200]);
+    const off = base * p / 100;
+    const answer = base - off;
+    const hint = [
+      'First find the discount: ' + p + '% of ' + base + '.',
+      'That is ' + off + '.',
+      'Now take it off the price: ' + base + ' − ' + off + ' = ' + answer + '.'
+    ];
+    return { key: 'g6disc' + p + 'of' + base, text: base + ' lei − ' + p + '% = ?', answer: answer, hint: hint, explain: hint };
+  }
+
+  /* Grade 7 extras: number-line distance, temperature style. */
+  function g7Distance(d, r) {
+    const cap = d === 0 ? 8 : 15;
+    const a = r.rand(1, cap), b = -r.rand(1, cap);
+    const answer = a - b;
+    const hint = [
+      'One is above zero and one is below. How far apart are they?',
+      'From ' + a + ' down to 0 is ' + a + ' steps.',
+      'Then from 0 down to ' + b + ' is another ' + (-b) + ' steps, so ' + a + ' + ' + (-b) + ' = ' + answer + '.'
+    ];
+    return { key: 'g7dist' + a + '_' + b, text: a + ' − (' + b + ') = ?', answer: answer, hint: hint, explain: hint };
+  }
+
+  /* Grade 8 extras: two-step equation, cube-friendly square. */
+  function g8TwoStep(d, r) {
+    const a = r.rand(2, d === 2 ? 12 : 9);
+    const x = r.rand(2, 10), b = r.rand(2, 9);
+    const c = a * x - b;
+    if (c <= 0) return g8TwoStep(d, r);
+    const hint = [
+      'Add ' + b + ' to both sides first: ' + a + 'x = ' + (c + b) + '.',
+      'Now divide both sides by ' + a + '.',
+      'x = ' + x + '. Check: ' + a + ' × ' + x + ' − ' + b + ' = ' + c + '. ✓'
+    ];
+    return { key: 'g8two' + a + 'x-' + b + '=' + c, text: a + 'x − ' + b + ' = ' + c + '   – what is x?', answer: x, hint: hint, explain: hint };
+  }
+
+  /* Wrap a base generator with its extra pools. `hard` picks from all of them;
+     easy keeps to the first two so a struggling child is not thrown a two-step. */
+  function withExtras(base, extras) {
+    return function (d, r) {
+      const pool = (d === 0) ? [0, 1] : [0, 1, 2, 3];
+      const idx = r.rand(0, pool.length - 1);
+      const which = pool[idx];
+      if (which === 0) return base(d, r);
+      const fn = extras[which - 1];
+      return fn ? fn(d, r) : base(d, r);
+    };
+  }
+
+  const GENERATORS = {
+    1: withExtras(grade1, [g1Missing, g1Double, g1Three]),
+    2: withExtras(grade2, [g2Missing, g2Tens]),
+    3: withExtras(grade3, [g3Missing]),
+    4: withExtras(grade4, [g4TwoStep]),
+    5: withExtras(grade5, [g5Times10]),
+    6: withExtras(grade6, [g6Discount]),
+    7: withExtras(grade7, [g7Distance]),
+    8: withExtras(grade8, [g8TwoStep])
+  };
 
   MQ.content = {
     Rng: Rng,
